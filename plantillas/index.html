@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Método Húngaro — Asignación Óptima</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+  <!-- Librerías para exportar PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="contenedor encabezado">
+    <div class="titulo-grupo">
+      <h1>🧮 Método Húngaro</h1>
+      <p class="subtitulo">Asigna trabajadores a tareas optimizando <strong>costo</strong> o <strong>beneficio</strong>.</p>
+    </div>
+    <div class="acciones-encabezado">
+      <button id="btnComoFunciona" class="boton fantasma">¿Cómo funciona?</button>
+      <div class="toggle-tema">
+        <input type="checkbox" id="switchTema" />
+        <label for="switchTema" title="Cambiar tema">🌙/☀️</label>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor tarjeta">
+    <section class="controles">
+      <div class="fila-controles">
+        <div class="campo">
+          <label>Filas (trabajadores)</label>
+          <input id="filas" type="number" min="1" max="20" value="3">
+        </div>
+        <div class="campo">
+          <label>Columnas (tareas)</label>
+          <input id="columnas" type="number" min="1" max="20" value="3">
+        </div>
+        <button id="construir" class="boton">Crear matriz</button>
+        <button id="ejemplo" class="boton fantasma">Ejemplo</button>
+      </div>
+
+      <div class="fila-controles">
+        <div class="segmentado">
+          <input type="radio" id="modo-min" name="modo" value="min" checked>
+          <label for="modo-min">Minimizar costo</label>
+          <input type="radio" id="modo-max" name="modo" value="max">
+          <label for="modo-max">Maximizar beneficio</label>
+        </div>
+
+        <div class="acciones">
+          <button id="importarCsv" class="boton fantasma">Importar CSV</button>
+          <button id="exportarCsv" class="boton fantasma">Exportar CSV (matriz)</button>
+          <button id="limpiar" class="boton fantasma">Limpiar</button>
+          <button id="resolver" class="boton primario">Resolver</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="envoltura-matriz">
+      <div id="matriz"></div>
+    </section>
+
+    <section id="resultado" class="resultado oculto">
+      <div class="encabezado-resultado">
+        <h2>Resultado</h2>
+        <div class="pastilla" id="objetivo">Costo total</div>
+      </div>
+      <div class="tabla-scroll" id="contenedorResultado">
+        <table id="tablaResultado" class="tabla"></table>
+      </div>
+      <div class="total">
+        <span>Total:</span>
+        <strong id="valorTotal">-</strong>
+      </div>
+      <div class="acciones resultado-acciones">
+        <button id="btnDescargarCSVResultado" class="boton fantasma">Descargar resultado (CSV)</button>
+        <button id="btnDescargarPDF" class="boton">Descargar PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="contenedor pie">
+    <div class="pie-contenido">
+      <div class="pie-identidad">
+        <img id="logoUMG" src="/static/umg_logo.png" alt="UMG" onerror="this.style.display='none'">
+        <div>
+          <strong>Colaboradores: José Sebastián Rossa Cruz y Selvin Vasquez</strong><br>
+          Universidad Mariano Gálvez — UMG
+        </div>
+      </div>
+      
+    </div>
+  </footer>
+
+  <input id="archivoCsv" type="file" accept=".csv" hidden>
+
+  <!-- Modal: ¿Cómo funciona? -->
+  <section id="modalComoFunciona" class="modal oculto" aria-hidden="true">
+    <div class="modal-dialogo tarjeta">
+      <div class="modal-encabezado">
+        <h3>¿Cómo funciona el Método Húngaro?</h3>
+        <button id="cerrarModal" class="boton fantasma">Cerrar</button>
+      </div>
+      <ol class="lista-pasos">
+        <li><strong>Normalización:</strong> si es maximización, convertimos beneficios a costos por complementación.</li>
+        <li><strong>Inicialización:</strong> potenciales <code>u</code> (filas) y <code>v</code> (columnas) y asignación vacía.</li>
+        <li><strong>Iteración:</strong> se buscan caminos de costo reducido mínimo para mejorar la asignación.</li>
+        <li><strong>Ajuste de potenciales:</strong> se actualizan <code>u</code> y <code>v</code> para permitir nuevos avances.</li>
+        <li><strong>Reconstrucción:</strong> se obtiene la asignación final óptima.</li>
+        <li><strong>Resultado:</strong> se calcula el total (costo o beneficio) sobre la matriz original.</li>
+      </ol>
+      <p class="nota">Complejidad temporal: <strong>O(n³)</strong>. Soporta matrices rectangulares.</p>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='aplicacion.js') }}"></script>
+</body>
+</html>
